@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  nip       String   @unique
+  password  String
+  role      String   @default("EMPLOYEE") 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendance Attendance[]
+  leaves     Leave[]
+}
+
+model Attendance {
+  id            String   @id @default(uuid())
+  userId        String
+  date          String   
+  clockInTime   DateTime?
+  clockOutTime  DateTime?
+  clockInPhoto  String?  
+  clockOutPhoto String?
+  status        String   
+  latIn         Float?
+  lngIn         Float?
+  latOut        Float?
+  lngOut        Float?
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, date])
+}
+
+model Leave {
+  id        String   @id @default(uuid())
+  userId    String
+  startDate DateTime
+  endDate   DateTime
+  reason    String
+  type      String   @default("CAP") 
+  status    String   @default("PENDING") 
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SystemConfig {
+  id            String  @id @default("config") 
+  officeLat     Float   @default(-6.7053) 
+  officeLng     Float   @default(111.3414)
+  officeRadius  Int     @default(100) 
+  workStartTime String  @default("07:00")
+  workEndTime   String  @default("16:00")
+}
+
+model WorkdayOverride {
+  date      String  @id
+  isWorkday Boolean
+}
